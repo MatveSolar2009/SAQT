@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💬 Система сообщений</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+            height: calc(100vh - 40px);
+        }
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .auth-panel {
+            grid-column: 1;
+        }
+
+        .chat-panel {
+            grid-column: 2;
+        }
+
+        .users-panel {
+            grid-column: 3;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 24px;
+        }
+
+        h2 {
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #cce7ff;
+            color: #004085;
+            border: 1px solid #b3d7ff;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #fafafa;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: white;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .message.own {
+            border-left-color: #28a745;
+            background: #f0fff4;
+        }
+
+        .message.system {
+            border-left-color: #ffc107;
+            background: #fffbf0;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: between;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .sender {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .timestamp {
+            margin-left: auto;
+            color: #999;
+        }
+
+        .user-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .user-online {
+            color: #28a745;
+            font-size: 12px;
+        }
+
+        .user-offline {
+            color: #dc3545;
+            font-size: 12px;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #28a745;
+            margin-right: 8px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .api-key {
+            font-size: 11px;
+            color: #666;
+            word-break: break-all;
+            margin-top: 10px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom-color: #667eea;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .auth-panel, .chat-panel, .users-panel {
+                grid-column: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Панель авторизации -->
+        <div class="panel auth-panel">
+            <h1>🔐 Авторизация</h1>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('register')">Регистрация</div>
+                <div class="tab" onclick="switchTab('login')">Вход</div>
+            </div>
+
+            <div id="register-tab" class="tab-content active">
+                <div class="form-group">
+                    <label for="reg-username">Имя пользователя:</label>
+                    <input type="text" id="reg-username" placeholder="Введите имя">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Пароль:</label>
+                    <input type="password" id="reg-password" placeholder="Введите пароль">
+                </div>
+                <button onclick="register()">Зарегистрироваться</button>
+            </div>
+
+            <div id="login-tab" class="tab-content">
+                <div class="form-group">
+                    <label for="login-username">Имя пользователя:</label>
+                    <input type="text" id="login-username" placeholder="Введите имя">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Пароль:</label>
+                    <input type="password" id="login-password" placeholder="Введите пароль">
+                </div>
+                <button onclick="login()">Войти</button>
+            </div>
+
+            <div id="auth-status"></div>
+
+            <div id="user-info" style="display: none;">
+                <div class="status info">
+                    Вы вошли как: <strong id="current-user"></strong>
+                </div>
+                <div class="api-key">
+                    API ключ: <span id="api-key"></span>
+                </div>
+                <button onclick="logout()" style="background: #dc3545;">Выйти</button>
+            </div>
+        </div>
+
+        <!-- Панель чата -->
+        <div class="panel chat-panel">
+            <h1>💬 Сообщения</h1>
+            
+            <div class="messages" id="messages">
+                <div class="message system">
+                    <div class="message-header">
+                        <span class="sender">Система</span>
+                    </div>
+                    Добро пожаловать в чат! Зарегистрируйтесь или войдите, чтобы начать общение.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Ваше сообщение:</label>
+                <textarea id="message" rows="3" placeholder="Введите ваше сообщение..." disabled></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="receiver">Получатель (оставьте пустым для всех):</label>
+                <input type="text" id="receiver" placeholder="Имя пользователя">
+            </div>
+
+            <button onclick="sendMessage()" id="send-btn" disabled>Отправить сообщение</button>
+            <button onclick="loadMessages()" id="refresh-btn">Обновить сообщения</button>
+        </div>
+
+        <!-- Панель пользователей -->
+        <div class="panel users-panel">
+            <h1>👥 Пользователи</h1>
+            <div class="user-list" id="user-list">
+                <div class="user-item">
+                    <div class="user-info">
+                        <div class="online-dot"></div>
+                        <span>Загрузка...</span>
+                    </div>
+                </div>
+            </div>
+            <button onclick="loadUsers()">Обновить список</button>
+            
+            <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                <h3>ℹ️ Информация</h3>
+                <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                    Этот интерфейс работает с Flask API сервером. Для полной функциональности убедитесь, что сервер запущен.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Конфигурация - ЗАМЕНИТЕ НА АДРЕС ВАШЕГО FLASK СЕРВЕРА
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let currentUser = null;
+        let apiKey = null;
+
+        // Утилиты
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('auth-status');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+            setTimeout(() => statusDiv.innerHTML = '', 5000);
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        // API функции
+        async function register() {
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+
+            if (!username || !password) {
+                showStatus('Заполните все поля', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentUser = username;
+                    apiKey = data.api_key;
+                    updateUI();
+                    showStatus('Регистрация успешна!', 'success');
+                    loadUsers();
+                } else {
+                    showStatus(data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Ошибка соединения с сервером', 'error');
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            if (!username || !password) {
+                showStatus('Заполните все поля', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentUser = username;
+                    apiKey = data.api_key;
+                    updateUI();
+                    showStatus('Вход успешен!', 'success');
+                    loadMessages();
+                    loadUsers();
+                } else {
+                    showStatus(data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Ошибка соединения с сервером', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            apiKey = null;
+            updateUI();
+            showStatus('Вы вышли из системы', 'info');
+            document.getElementById('messages').innerHTML = '<div class="message system">Войдите в систему для просмотра сообщений</div>';
+        }
+
+        async function sendMessage() {
+            const message = document.getElementById('message').value;
+            const receiver = document.getElementById('receiver').value;
+
+            if (!message.trim()) {
+                showStatus('Введите сообщение', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/send_message`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': apiKey
+                    },
+                    body: JSON.stringify({ 
+                        message: message,
+                        receiver: receiver || null
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('message').value = '';
+                    showStatus('Сообщение отправлено', 'success');
+                    loadMessages();
+                } else {
+                    showStatus(data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Ошибка отправки сообщения', 'error');
+            }
+        }
+
+        async function loadMessages() {
+            if (!currentUser) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/get_messages?api_key=${apiKey}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    const messagesDiv = document.getElementById('messages');
+                    messagesDiv.innerHTML = '';
+
+                    if (data.messages.length === 0) {
+                        messagesDiv.innerHTML = '<div class="message system">Сообщений пока нет</div>';
+                    } else {
+                        data.messages.forEach(msg => {
+                            const messageDiv = document.createElement('div');
+                            messageDiv.className = `message ${msg.sender === currentUser ? 'own' : ''}`;
+                            
+                            const timestamp = new Date(msg.timestamp).toLocaleTimeString();
+                            
+                            messageDiv.innerHTML = `
+                                <div class="message-header">
+                                    <span class="sender">${msg.sender}</span> →
+                                    <span class="receiver">${msg.receiver || 'ВСЕМ'}</span>
+                                    <span class="timestamp">${timestamp}</span>
+                                </div>
+                                ${msg.message}
+                            `;
+                            
+                            messagesDiv.appendChild(messageDiv);
+                        });
+                        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                    }
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки сообщений:', error);
+            }
+        }
+
+        async function loadUsers() {
+            if (!currentUser) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/users?api_key=${apiKey}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    const userListDiv = document.getElementById('user-list');
+                    userListDiv.innerHTML = '';
+
+                    data.users.forEach(user => {
+                        const userDiv = document.createElement('div');
+                        userDiv.className = 'user-item';
+                        
+                        userDiv.innerHTML = `
+                            <div class="user-info">
+                                <div class="online-dot" style="background: ${user.is_online ? '#28a745' : '#dc3545'}"></div>
+                                <span>${user.username}</span>
+                            </div>
+                            <span class="${user.is_online ? 'user-online' : 'user-offline'}">
+                                ${user.is_online ? 'онлайн' : 'оффлайн'}
+                            </span>
+                        `;
+                        
+                        userListDiv.appendChild(userDiv);
+                    });
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки пользователей:', error);
+            }
+        }
+
+        function updateUI() {
+            const userInfoDiv = document.getElementById('user-info');
+            const messageInput = document.getElementById('message');
+            const sendBtn = document.getElementById('send-btn');
+            const refreshBtn = document.getElementById('refresh-btn');
+
+            if (currentUser) {
+                userInfoDiv.style.display = 'block';
+                document.getElementById('current-user').textContent = currentUser;
+                document.getElementById('api-key').textContent = apiKey;
+                
+                messageInput.disabled = false;
+                sendBtn.disabled = false;
+                refreshBtn.disabled = false;
+                
+                document.getElementById('reg-username').value = '';
+                document.getElementById('reg-password').value = '';
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+            } else {
+                userInfoDiv.style.display = 'none';
+                messageInput.disabled = true;
+                sendBtn.disabled = true;
+                refreshBtn.disabled = true;
+            }
+        }
+
+        // Автообновление каждые 10 секунд
+        setInterval(() => {
+            if (currentUser) {
+                loadMessages();
+                loadUsers();
+            }
+        }, 10000);
+
+        // Инициализация
+        document.getElementById('message').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
